@@ -1,0 +1,82 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: user-service
+  config:
+    import: "configserver:http://localhost:8888"
+  datasource:
+    url: jdbc:postgresql://localhost:5432/user_service
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false
+  
+  jackson:
+    default-property-inclusion: non_null
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+
+# Circuit Breaker с Resilience4j
+resilience4j:
+  circuitbreaker:
+    instances:
+      user-service-cb:
+        register-health-indicator: true
+        ring-buffer-size-in-closed-state: 10
+        ring-buffer-size-in-half-open-state: 5
+        wait-duration-in-open-state: 10000
+        failure-rate-threshold: 50
+        slow-call-duration-threshold: 2000
+        slow-call-rate-threshold: 100
+  retry:
+    instances:
+      user-service-retry:
+        max-attempts: 3
+        wait-duration: 1000
+  timelimiter:
+    instances:
+      user-service-timeout:
+        cancel-running-future: true
+        timeout-duration: 2000
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,refresh
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+logging:
+  level:
+    root: INFO
+    com.example.userservice: DEBUG
+    org.springframework.cloud: DEBUG
+    org.springframework.web: INFO

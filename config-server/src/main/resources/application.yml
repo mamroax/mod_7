@@ -1,0 +1,28 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        git:
+          # Git репозиторий где хранятся конфиги
+          uri: https://github.com/tu-username/microservices-config.git
+          # Или локальный путь (для локальной разработки)
+          # uri: file:///C:/Users/mamro/microservices-config
+          default-label: main
+          search-paths: config
+
+# Actuator endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,refresh,env
+
+logging:
+  level:
+    org.springframework.cloud: DEBUG
+    org.springframework.boot.actuate: DEBUG

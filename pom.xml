@@ -21,6 +21,7 @@
         <module>api-gateway</module>
         <module>user-service</module>
         <module>order-service</module>
+        <module>notification_service</module>
     </modules>
 
     <!-- Parent Spring Boot -->
